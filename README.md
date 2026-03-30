@@ -221,6 +221,19 @@ terraform destroy
 
 ---
 
+## Deployment
+
+The `deploy.sh` script automates the full build and deploy pipeline. From WSL in the project root:
+
+```bash
+chmod +x deploy.sh
+./deploy.sh
+```
+
+This runs three steps in order: builds the frontend, packages the Lambda zip, and runs `terraform apply`. Make sure your `.env` has fresh Learner Lab credentials before running.
+
+---
+
 ## Project Structure
 
 ```
@@ -231,8 +244,7 @@ is215-chatbot/
 ├── backend/
 │   └── lambda/              # Lambda function code (Python)
 │       ├── chat_handler.py
-│       ├── requirements.txt
-│       └── lambda-deploy.zip
+│       └── requirements.txt
 ├── infra/                   # Terraform configs
 │   ├── main.tf
 │   ├── variables.tf
@@ -242,7 +254,9 @@ is215-chatbot/
 │   └── processed/           # Cleaned docs uploaded to S3
 ├── .env.example             # Template for AWS credentials
 ├── .envrc                   # direnv config (just says "dotenv")
+├── .gitattributes           # Enforces LF line endings for scripts
 ├── .gitignore
+├── deploy.sh                # One-command build & deploy
 └── README.md
 ```
 
@@ -255,6 +269,8 @@ is215-chatbot/
 | `.envrc`             | Yes       | Tells direnv to load `.env`        |
 | `.env.example`       | Yes       | Template for teammates             |
 | `.env`               | **No**    | Actual AWS credentials (gitignored)|
+| `.gitattributes`     | Yes       | Enforces LF line endings for scripts |
+| `deploy.sh`          | Yes       | One-command build & deploy pipeline |
 | `terraform.tfvars.example` | Yes | Template for Terraform secrets     |
 | `terraform.tfvars`   | **No**    | Actual OpenAI key (gitignored)     |
 
@@ -263,30 +279,32 @@ is215-chatbot/
 ## .gitignore
 
 ```
-# Secrets
+# Environment files
 .env
-infra/terraform.tfvars
+.env.*
+
+# Node
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
 
 # Terraform
 infra/.terraform/
-infra/*.tfstate
-infra/*.tfstate.backup
+infra/*.tfstate*
+infra/terraform.tfvars
 
-# Frontend
-frontend/node_modules/
-frontend/dist/
-
-# Backend
-backend/**/__pycache__/
-backend/**/*.zip
-backend/**/.venv/
-backend/**/package/
-
-# OS / IDE
-.DS_Store
-Thumbs.db
-.vscode/
-.idea/
+# Lambda build artifacts
+**/package/
+backend/lambda/lambda-deploy.zip
 ```
 
 ---

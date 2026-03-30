@@ -8,6 +8,8 @@ node_modules/
 # Python
 __pycache__/
 *.pyc
+backend/lambda/package/
+backend/lambda/lambda-deploy.zip
 
 # Logs
 *.log
