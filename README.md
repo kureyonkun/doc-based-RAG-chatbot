@@ -5,45 +5,43 @@ A context-aware RAG chatbot that assists stakeholders with inquiries about UP Op
 ## Architecture
 
 ```
-User ──► EC2 (Nginx + React) ──► API Gateway ──► Lambda (Python)
-                                                    ├── S3 (Knowledge Base)
-                                                    ├── OpenAI API
-                                                    ├── DynamoDB (Tickets)
-                                                    └── SES (Email Alerts)
+INGEST FLOW (admin)
+  knowledge-base/processed/ ──► S3 ──► ingest_handler.py ──► [Textract if PDF] ──► OpenAI Vector Store
+
+QUERY FLOW (user)
+  Browser ──► API Gateway ──► chat_handler.py ──► OpenAI Vector Store (search)
+                                                 └──► GPT-4o-mini (with context)
+                                                 └──► Response ──► Browser
 ```
 
 ## Tech Stack
 
-| Layer     | Technology                |
-| --------- | ------------------------- |
-| Frontend  | React + TypeScript (Vite) |
-| Backend   | AWS Lambda (Python 3.12)  |
-| AI Engine | OpenAI GPT API            |
-| Storage   | Amazon S3                 |
-| Infra     | Terraform                 |
-| Hosting   | Amazon EC2 + Nginx        |
+| Layer      | Technology                         |
+| ---------- | ---------------------------------- |
+| Frontend   | HTML + CSS + JavaScript (jQuery)   |
+| Backend    | AWS Lambda (Python 3.12)           |
+| AI Engine  | OpenAI GPT-4o-mini + Vector Store  |
+| Storage    | Amazon S3                          |
+| OCR        | AWS Textract (PDF extraction)      |
+| Infra      | Terraform                          |
 
 ---
 
 ## Prerequisites
 
-### 1. Windows Tools
+### 1. Install Tools
 
-Install the following on your Windows machine:
+| Tool | Version | Download |
+|------|---------|----------|
+| Node.js | v18+ | https://nodejs.org |
+| Python | 3.12+ | https://www.python.org/downloads |
+| Git | any | https://git-scm.com |
+| WSL (Ubuntu) | any | `wsl --install` in PowerShell |
 
-- [Node.js](https://nodejs.org) (v18+)
-- [Python](https://www.python.org/downloads) (3.12+)
-- [Git](https://git-scm.com)
-- [WSL](https://learn.microsoft.com/en-us/windows/wsl/install) (Ubuntu)
-
-Verify installations (restart PowerShell after installing):
+Verify in PowerShell (restart after installing):
 
 ```powershell
-node -v
-npm -v
-python --version
-git --version
-wsl --version
+node -v && python --version && git --version
 ```
 
 ### 2. WSL Setup
@@ -57,22 +55,24 @@ wsl
 Install required tools inside WSL:
 
 ```bash
-# direnv (auto-loads environment variables)
+# direnv (auto-loads .env) and zip (Lambda packaging)
 sudo apt update && sudo apt install -y direnv zip
 
-# Add direnv hook to bash
+# Hook direnv into bash
 echo 'eval "$(direnv hook bash)"' >> ~/.bashrc
 source ~/.bashrc
 
 # Terraform
 sudo apt install -y gnupg software-properties-common
-wget -O- https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
-echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/hashicorp.list
+wget -O- https://apt.releases.hashicorp.com/gpg | \
+  sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] \
+  https://apt.releases.hashicorp.com $(lsb_release -cs) main" | \
+  sudo tee /etc/apt/sources.list.d/hashicorp.list
 sudo apt update && sudo apt install terraform
 
 # Verify
-direnv --version
-terraform -version
+direnv --version && terraform -version
 ```
 
 ### 3. Git Config
@@ -93,127 +93,170 @@ git clone https://github.com/<your-username>/is215-chatbot.git
 cd is215-chatbot
 ```
 
-### 2. AWS Credentials (direnv)
-
-This project uses `direnv` to auto-load AWS credentials from a `.env` file. The `.envrc` file (committed to Git) tells direnv to read from `.env`. The `.env` file (gitignored) holds your actual secrets.
-
-**Get your credentials:**
-
-1. Go to [AWS Academy Learner Lab](https://awsacademy.instructure.com)
-2. Click **Start Lab** → wait for green indicator
-3. Click **AWS Details** (top right) → **Show** next to **AWS CLI**
-4. Copy the three values
-
-**Create your `.env` file:**
+### 2. Set Up Environment Variables
 
 ```bash
+cp .env.example .env
 nano .env
 ```
 
-Paste the following with your actual values:
+Fill in the following (get values from your team's shared channel):
 
 ```
+# AWS — from your Learner Lab session (expires every ~4 hours)
 AWS_ACCESS_KEY_ID=ASIAxxxxxxxxxxxx
-AWS_SECRET_ACCESS_KEY=xxxxxxxxxxxxxxxxxxxxxxxx
+AWS_SECRET_ACCESS_KEY=xxxxxxxxxxxxxxxx
 AWS_SESSION_TOKEN=xxxxxxxxxxxxxxxx...
 AWS_REGION=us-east-1
+
+# OpenAI — shared with team via secure channel
+OPENAI_API_KEY=sk-proj-...
+OPENAI_API_BASE=https://is215-openai.upou.io/v1
+OPENAI_VECTOR_STORE_ID=vs-...   # leave blank until created
 ```
 
-Save (`Ctrl+O` → `Enter` → `Ctrl+X`), then allow direnv:
+Allow direnv to load it automatically:
 
 ```bash
 direnv allow
 ```
 
-Verify:
+> **Note:** Learner Lab credentials expire every ~4 hours. Update `.env` with fresh creds each session — direnv picks them up automatically.
+
+### 3. Set Up Terraform Variables
 
 ```bash
-echo $AWS_ACCESS_KEY_ID
+cp infra/terraform.tfvars.example infra/terraform.tfvars
+nano infra/terraform.tfvars
 ```
 
-> **Note:** Learner Lab credentials expire every ~4 hours. Update `.env` with fresh creds each session — direnv picks them up automatically.
+Fill in the same OpenAI values:
+
+```hcl
+openai_api_key         = "sk-proj-..."
+openai_api_base        = "https://is215-openai.upou.io/v1"
+openai_vector_store_id = "vs-..."
+```
 
 ---
 
 ## Frontend
 
+No install needed — there are zero npm dependencies (jQuery loads from CDN).
+
+### Run locally
+
 ```bash
 cd frontend
-npm install
 npm run dev
 ```
 
 App runs at `http://localhost:5173`.
 
-### Build for Production
+To test against the deployed backend, edit [frontend/js/config.js](frontend/js/config.js):
 
-```bash
-npm run build
+```js
+window.API_ENDPOINT = 'https://<your-api-id>.execute-api.us-east-1.amazonaws.com/prod/chat';
 ```
 
-Output goes to `frontend/dist/`.
+### Build for production
+
+```bash
+cd frontend
+npm run build   # outputs to frontend/dist/
+```
 
 ---
 
 ## Backend (Lambda)
 
-The Lambda function code lives in `backend/lambda/`. To create the deployment package:
+Two Lambda functions live in `backend/lambda/`:
+
+| File | Trigger | Purpose |
+|------|---------|---------|
+| `chat_handler.py` | API Gateway `POST /chat` | Searches Vector Store, calls GPT, returns answer |
+| `ingest_handler.py` | S3 `ObjectCreated` event | Extracts text (Textract for PDFs), uploads to Vector Store |
+
+### Test locally
 
 ```bash
 cd backend/lambda
-python -m venv .venv
-source .venv/bin/activate        # WSL/Linux
-# .venv\Scripts\Activate.ps1     # Windows PowerShell
 pip install -r requirements.txt
+
+# Set env vars
+export OPENAI_API_KEY=sk-proj-...
+export OPENAI_API_BASE=https://is215-openai.upou.io/v1
+export OPENAI_VECTOR_STORE_ID=vs-...
+export S3_BUCKET_NAME=is215-upou-student-support-kb
+
+# Test chat handler
+python -c "
+import chat_handler, json
+event = {'body': json.dumps({'message': 'How do I apply to UPOU?'})}
+print(chat_handler.lambda_handler(event, None))
+"
 ```
 
-### Package for Lambda
+---
+
+## Knowledge Base
+
+Place UPOU source documents (PDF or TXT) in `knowledge-base/processed/`:
+
+```
+knowledge-base/processed/
+├── admission.pdf
+├── enrollment.pdf
+├── tuition-fees.txt
+├── academic-programs.pdf
+└── ...
+```
+
+On `./deploy.sh`, Terraform uploads these files to S3, which automatically triggers the **ingest Lambda** for each file. The ingest Lambda extracts text (using Textract for PDFs) and adds it to the **OpenAI Vector Store**.
+
+### One-time: Create the Vector Store
+
+Before the first deploy, create the vector store and save its ID:
 
 ```bash
-cd backend/lambda
-pip install -r requirements.txt -t package/
-cd package && zip -r ../lambda-deploy.zip . && cd ..
-zip lambda-deploy.zip chat_handler.py
+curl https://is215-openai.upou.io/v1/vector_stores \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "upou-knowledge-base"}'
+# Copy the "id" field (vs_...) into .env and terraform.tfvars
 ```
 
 ---
 
 ## Infrastructure (Terraform)
 
-Terraform manages the S3 bucket, Lambda function, and API Gateway.
+Terraform manages: S3, two Lambda functions, S3-to-Lambda notification, and API Gateway.
 
-### First-Time Setup
+### First-time deploy
 
 ```bash
 cd infra
-
-# Create your tfvars with your OpenAI key
-cp terraform.tfvars.example terraform.tfvars
-nano terraform.tfvars
-# Fill in: openai_api_key = "sk-..."
-
-# Initialize and deploy
 terraform init
-terraform plan       # dry run — review changes
-terraform apply      # deploy — type 'yes' to confirm
+terraform plan   # preview — review before applying
+terraform apply  # type 'yes' to confirm
 ```
 
-After apply, Terraform outputs:
+Outputs after apply:
 
-- `api_endpoint` — use this as `VITE_API_ENDPOINT` in the frontend
-- `s3_bucket` — your knowledge base bucket name
-- `lambda_function` — your Lambda function name
+| Output | Use |
+|--------|-----|
+| `api_endpoint` | Paste into `frontend/js/config.js` as `window.API_ENDPOINT` |
+| `s3_bucket` | Knowledge base bucket name |
+| `chat_lambda` | Chat handler function name |
+| `ingest_lambda` | Ingest handler function name |
 
-### Update Infrastructure
-
-After making changes to `.tf` files:
+### Update infrastructure
 
 ```bash
-terraform plan       # preview changes
-terraform apply      # apply changes
+terraform plan && terraform apply
 ```
 
-### Tear Down (if needed)
+### Tear down
 
 ```bash
 terraform destroy
@@ -221,16 +264,20 @@ terraform destroy
 
 ---
 
-## Deployment
+## Deployment (Full Pipeline)
 
-The `deploy.sh` script automates the full build and deploy pipeline. From WSL in the project root:
+From WSL in the project root:
 
 ```bash
 chmod +x deploy.sh
 ./deploy.sh
 ```
 
-This runs three steps in order: builds the frontend, packages the Lambda zip, and runs `terraform apply`. Make sure your `.env` has fresh Learner Lab credentials before running.
+This runs in order:
+1. Builds frontend → `frontend/dist/`
+2. Packages Lambda zip → `backend/lambda/lambda-deploy.zip`
+3. Runs `terraform apply` — uploads docs to S3, deploys Lambdas, API Gateway
+4. Injects the live API Gateway URL into `frontend/dist/js/config.js`
 
 ---
 
@@ -238,87 +285,65 @@ This runs three steps in order: builds the frontend, packages the Lambda zip, an
 
 ```
 is215-chatbot/
-├── frontend/                # React + TypeScript (Vite)
-│   ├── src/
+├── frontend/
+│   ├── index.html          # Chat UI entry point
+│   ├── css/
+│   │   └── style.css       # Styles (UPOU maroon theme)
+│   ├── js/
+│   │   ├── config.js       # window.API_ENDPOINT (overwritten at deploy)
+│   │   └── main.js         # jQuery chat logic + API calls
+│   ├── favicon.svg
+│   ├── build.js            # Copies files → dist/
+│   ├── server.js           # Local dev server (npm run dev)
 │   └── package.json
 ├── backend/
-│   └── lambda/              # Lambda function code (Python)
-│       ├── chat_handler.py
+│   └── lambda/
+│       ├── chat_handler.py    # RAG chat Lambda (API Gateway trigger)
+│       ├── ingest_handler.py  # Ingest Lambda (S3 trigger)
 │       └── requirements.txt
-├── infra/                   # Terraform configs
-│   ├── main.tf
+├── infra/
+│   ├── main.tf                # S3, Lambda ×2, S3 notification, API Gateway
 │   ├── variables.tf
 │   ├── outputs.tf
 │   └── terraform.tfvars.example
 ├── knowledge-base/
-│   └── processed/           # Cleaned docs uploaded to S3
-├── .env.example             # Template for AWS credentials
-├── .envrc                   # direnv config (just says "dotenv")
-├── .gitattributes           # Enforces LF line endings for scripts
+│   └── processed/             # UPOU source docs (PDF/TXT) → uploaded to S3
+├── documentation/
+│   └── architecture/
+│       └── IS215 - Project Architecture.png
+├── .env.example               # Template for all environment variables
+├── .envrc                     # Tells direnv to load .env
 ├── .gitignore
-├── deploy.sh                # One-command build & deploy
+├── deploy.sh                  # One-command full deploy pipeline
 └── README.md
 ```
 
 ---
 
-## Environment Files
+## Environment Files Reference
 
-| File                 | Committed | Purpose                            |
-| -------------------- | --------- | ---------------------------------- |
-| `.envrc`             | Yes       | Tells direnv to load `.env`        |
-| `.env.example`       | Yes       | Template for teammates             |
-| `.env`               | **No**    | Actual AWS credentials (gitignored)|
-| `.gitattributes`     | Yes       | Enforces LF line endings for scripts |
-| `deploy.sh`          | Yes       | One-command build & deploy pipeline |
-| `terraform.tfvars.example` | Yes | Template for Terraform secrets     |
-| `terraform.tfvars`   | **No**    | Actual OpenAI key (gitignored)     |
-
----
-
-## .gitignore
-
-```
-# Environment files
-.env
-.env.*
-
-# Node
-node_modules/
-
-# Python
-__pycache__/
-*.pyc
-
-# Logs
-*.log
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Terraform
-infra/.terraform/
-infra/*.tfstate*
-infra/terraform.tfvars
-
-# Lambda build artifacts
-**/package/
-backend/lambda/lambda-deploy.zip
-```
+| File | Committed | Purpose |
+|------|-----------|---------|
+| `.env.example` | Yes | Template — copy to `.env` and fill in |
+| `.env` | **No** | Actual credentials (AWS + OpenAI) |
+| `infra/terraform.tfvars.example` | Yes | Template — copy to `terraform.tfvars` |
+| `infra/terraform.tfvars` | **No** | Actual OpenAI key for Terraform |
+| `.envrc` | Yes | Tells direnv to auto-load `.env` |
 
 ---
 
 ## Team
 
-- **Category:** Student Support Services
-- **Members:**
-  - Marck Ivan Camama
-  - Ryan Co
-  - Arnel Tristan Cruz
-  - Arnold Manlangit
-  - Ervin Joshua Navarro
-  - Kimverly Tumambing
-  - Maria Preciosa Apaya
-  - Mark Anthony Morada
-  - Sannie Agnes Genito
+**Category:** Student Support Services
+
+| Name |
+|------|
+| Marck Ivan Camama |
+| Ryan Co |
+| Arnel Tristan Cruz |
+| Arnold Manlangit |
+| Ervin Joshua Navarro |
+| Kimverly Tumambing |
+| Maria Preciosa Apaya |
+| Mark Anthony Morada |
+| Sannie Agnes Genito |

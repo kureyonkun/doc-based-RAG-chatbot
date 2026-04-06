@@ -1,13 +1,76 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UPOU AI Helpdesk</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/config.js"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div class="app">
+
+    <header class="header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-logo">
+            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="20" cy="20" r="19" stroke="currentColor" stroke-width="2"/>
+              <path d="M12 14h4v8a4 4 0 008 0v-8h4v8a8 8 0 01-16 0v-8z" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">UPOU AI Helpdesk</span>
+            <span class="brand-sub">UP Open University Student Support</span>
+          </div>
+        </div>
+        <div class="header-status">
+          <span class="status-dot"></span>
+          <span class="status-label">Online</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="chat-main">
+      <div class="chat-window" id="chatWindow">
+
+        <div class="message bot" id="welcomeMessage">
+          <div class="avatar bot-avatar" aria-hidden="true">AI</div>
+          <div class="bubble">
+            <p>Hello! I'm the UPOU AI Helpdesk assistant. I can help you with questions about admission, enrollment, academic programs, fees, and other UP Open University services.</p>
+            <p>How can I assist you today?</p>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <footer class="chat-footer">
+      <form class="input-form" id="chatForm" autocomplete="off">
+        <div class="input-wrapper">
+          <textarea
+            id="messageInput"
+            class="message-input"
+            placeholder="Type your question here..."
+            rows="1"
+            maxlength="2000"
+            aria-label="Message input"
+          ></textarea>
+          <button type="submit" class="send-btn" id="sendBtn" aria-label="Send message">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M22 2L11 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+        <p class="input-hint">UPOU AI may make mistakes. Verify important information with official UPOU sources.</p>
+      </form>
+    </footer>
+
+  </div>
+
+  <script src="js/main.js" defer></script>
+</body>
 </html>
