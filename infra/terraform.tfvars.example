@@ -1,4 +1,6 @@
-# Copy this to terraform.tfvars and fill in your values
-# NEVER commit terraform.tfvars to Git
+# Copy this file to terraform.tfvars and fill in your values.
+# Never commit terraform.tfvars — it is gitignored.
 
-openai_api_key = ""
+openai_api_key         = ""
+openai_api_base        = "https://is215-openai.upou.io/v1"
+openai_vector_store_id = ""

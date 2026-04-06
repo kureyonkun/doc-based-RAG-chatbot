@@ -28,3 +28,13 @@ variable "openai_api_key" {
   sensitive   = true
   default     = ""
 }
+
+variable "openai_api_base" {
+  description = "OpenAI API base URL (custom UPOU proxy)"
+  default     = "https://is215-openai.upou.io/v1"
+}
+
+variable "openai_vector_store_id" {
+  description = "OpenAI Vector Store ID for the UPOU knowledge base"
+  default     = ""
+}

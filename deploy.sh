@@ -30,7 +30,7 @@ pip install -r requirements.txt -t package/ -q
 cd package
 zip -r ../lambda-deploy.zip . -q
 cd ..
-zip lambda-deploy.zip chat_handler.py -q
+zip lambda-deploy.zip chat_handler.py ingest_handler.py -q
 rm -rf package
 echo "Lambda packaged → backend/lambda/lambda-deploy.zip"
 cd ../..
