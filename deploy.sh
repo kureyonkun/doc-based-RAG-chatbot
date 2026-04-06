@@ -18,7 +18,6 @@ echo ""
 # ---------- Frontend ----------
 echo "[1/3] Building frontend..."
 cd frontend
-npm install --silent
 npm run build
 echo "Frontend built → frontend/dist/"
 cd ..
@@ -46,3 +45,8 @@ echo "================================"
 echo "Deploy complete!"
 echo "================================"
 terraform output
+
+# Inject the API endpoint into the built frontend config
+API_URL=$(terraform output -raw api_endpoint)
+echo "window.API_ENDPOINT = '${API_URL}';" > ../frontend/dist/js/config.js
+echo "API endpoint injected into frontend/dist/js/config.js"
