@@ -19,8 +19,8 @@ variable "lambda_zip_path" {
 }
 
 variable "knowledge_base_path" {
-  description = "Path to processed knowledge base files"
-  default     = "../knowledge-base/processed"
+  description = "Path to knowledge base files uploaded to S3"
+  default     = "../knowledge-base/upou-ai-student-support-data"
 }
 
 variable "openai_api_key" {
@@ -32,9 +32,4 @@ variable "openai_api_key" {
 variable "openai_api_base" {
   description = "OpenAI API base URL (custom UPOU proxy)"
   default     = "https://is215-openai.upou.io/v1"
-}
-
-variable "openai_vector_store_id" {
-  description = "OpenAI Vector Store ID for the UPOU knowledge base"
-  default     = ""
 }

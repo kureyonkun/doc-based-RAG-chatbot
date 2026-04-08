@@ -26,11 +26,11 @@ cd ..
 echo "[2/3] Packaging Lambda..."
 cd backend/lambda
 rm -rf package lambda-deploy.zip
-pip install -r requirements.txt -t package/ -q
+python3 -m pip install -r requirements.txt -t package/ -q
 cd package
 zip -r ../lambda-deploy.zip . -q
 cd ..
-zip lambda-deploy.zip chat_handler.py ingest_handler.py -q
+zip lambda-deploy.zip chat_handler.py -q
 rm -rf package
 echo "Lambda packaged → backend/lambda/lambda-deploy.zip"
 cd ../..
@@ -49,4 +49,5 @@ terraform output
 # Inject the API endpoint into the built frontend config
 API_URL=$(terraform output -raw api_endpoint)
 echo "window.API_ENDPOINT = '${API_URL}';" > ../frontend/dist/js/config.js
-echo "API endpoint injected into frontend/dist/js/config.js"
+echo "window.API_ENDPOINT = '${API_URL}';" > ../frontend/js/config.js
+echo "API endpoint injected into frontend/dist/js/config.js and frontend/js/config.js"

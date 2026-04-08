@@ -1,29 +1,32 @@
 # IS 215 — UPOU AI Helpdesk Assistant
 
-A context-aware RAG chatbot that assists stakeholders with inquiries about UP Open University (UPOU), specializing in **Student Support Services**.
+A chatbot that assists stakeholders with inquiries about UP Open University (UPOU), specializing in **Student Support Services**.
 
 ## Architecture
 
 ```
-INGEST FLOW (admin)
-  knowledge-base/processed/ ──► S3 ──► ingest_handler.py ──► [Textract if PDF] ──► OpenAI Vector Store
-
 QUERY FLOW (user)
-  Browser ──► API Gateway ──► chat_handler.py ──► OpenAI Vector Store (search)
-                                                 └──► GPT-4o-mini (with context)
-                                                 └──► Response ──► Browser
+  Browser
+    └──► API Gateway
+           └──► chat_handler.py (Lambda)
+                  ├── (1) Call OpenAI with function-calling tools
+                  ├── (2) OpenAI selects which S3 document to fetch
+                  ├── (3) Lambda reads document from S3
+                  └── (4) Call OpenAI again with query + document content
+                             └──► Response ──► Browser
 ```
+
+Knowledge base documents live in S3. The Lambda uses OpenAI function calling to decide which document is relevant, fetches it, then passes the content to GPT-4o-mini to generate the answer.
 
 ## Tech Stack
 
-| Layer      | Technology                         |
-| ---------- | ---------------------------------- |
-| Frontend   | HTML + CSS + JavaScript (jQuery)   |
-| Backend    | AWS Lambda (Python 3.12)           |
-| AI Engine  | OpenAI GPT-4o-mini + Vector Store  |
-| Storage    | Amazon S3                          |
-| OCR        | AWS Textract (PDF extraction)      |
-| Infra      | Terraform                          |
+| Layer      | Technology                       |
+| ---------- | -------------------------------- |
+| Frontend   | HTML + CSS + JavaScript (jQuery) |
+| Backend    | AWS Lambda (Python 3.12)         |
+| AI Engine  | OpenAI GPT-4o-mini (function calling) |
+| Storage    | Amazon S3                        |
+| Infra      | Terraform                        |
 
 ---
 
@@ -55,8 +58,8 @@ wsl
 Install required tools inside WSL:
 
 ```bash
-# direnv (auto-loads .env) and zip (Lambda packaging)
-sudo apt update && sudo apt install -y direnv zip
+# direnv (auto-loads .env), zip (Lambda packaging), pip
+sudo apt update && sudo apt install -y direnv zip python3-pip
 
 # Hook direnv into bash
 echo 'eval "$(direnv hook bash)"' >> ~/.bashrc
@@ -100,7 +103,7 @@ cp .env.example .env
 nano .env
 ```
 
-Fill in the following (get values from your team's shared channel):
+Fill in the following:
 
 ```
 # AWS — from your Learner Lab session (expires every ~4 hours)
@@ -112,7 +115,10 @@ AWS_REGION=us-east-1
 # OpenAI — shared with team via secure channel
 OPENAI_API_KEY=sk-proj-...
 OPENAI_API_BASE=https://is215-openai.upou.io/v1
-OPENAI_VECTOR_STORE_ID=vs-...   # leave blank until created
+
+# Terraform picks these up automatically via TF_VAR_ prefix
+TF_VAR_openai_api_key=sk-proj-...
+TF_VAR_openai_api_base=https://is215-openai.upou.io/v1
 ```
 
 Allow direnv to load it automatically:
@@ -123,26 +129,9 @@ direnv allow
 
 > **Note:** Learner Lab credentials expire every ~4 hours. Update `.env` with fresh creds each session — direnv picks them up automatically.
 
-### 3. Set Up Terraform Variables
-
-```bash
-cp infra/terraform.tfvars.example infra/terraform.tfvars
-nano infra/terraform.tfvars
-```
-
-Fill in the same OpenAI values:
-
-```hcl
-openai_api_key         = "sk-proj-..."
-openai_api_base        = "https://is215-openai.upou.io/v1"
-openai_vector_store_id = "vs-..."
-```
-
 ---
 
 ## Frontend
-
-No install needed — there are zero npm dependencies (jQuery loads from CDN).
 
 ### Run locally
 
@@ -170,12 +159,15 @@ npm run build   # outputs to frontend/dist/
 
 ## Backend (Lambda)
 
-Two Lambda functions live in `backend/lambda/`:
+`chat_handler.py` is the single Lambda function, triggered by `POST /chat` via API Gateway.
 
-| File | Trigger | Purpose |
-|------|---------|---------|
-| `chat_handler.py` | API Gateway `POST /chat` | Searches Vector Store, calls GPT, returns answer |
-| `ingest_handler.py` | S3 `ObjectCreated` event | Extracts text (Textract for PDFs), uploads to Vector Store |
+**Request flow inside the Lambda:**
+1. Receives the user's message
+2. Calls OpenAI with a `get_document` tool definition (lists all available S3 keys)
+3. OpenAI responds with which document(s) to fetch
+4. Lambda reads those documents from S3
+5. Calls OpenAI again with the user's question + retrieved content
+6. Returns the final answer
 
 ### Test locally
 
@@ -183,13 +175,10 @@ Two Lambda functions live in `backend/lambda/`:
 cd backend/lambda
 pip install -r requirements.txt
 
-# Set env vars
 export OPENAI_API_KEY=sk-proj-...
 export OPENAI_API_BASE=https://is215-openai.upou.io/v1
-export OPENAI_VECTOR_STORE_ID=vs-...
 export S3_BUCKET_NAME=is215-upou-student-support-kb
 
-# Test chat handler
 python -c "
 import chat_handler, json
 event = {'body': json.dumps({'message': 'How do I apply to UPOU?'})}
@@ -201,44 +190,44 @@ print(chat_handler.lambda_handler(event, None))
 
 ## Knowledge Base
 
-Place UPOU source documents (PDF or TXT) in `knowledge-base/processed/`:
+Documents are stored in `knowledge-base/upou-ai-student-support-data/` and uploaded to S3 on every deploy. The Lambda reads them on demand — no preprocessing or vector indexing required.
 
 ```
-knowledge-base/processed/
-├── admission.pdf
-├── enrollment.pdf
-├── tuition-fees.txt
-├── academic-programs.pdf
-└── ...
+knowledge-base/upou-ai-student-support-data/
+├── counseling-services/
+│   ├── overview/
+│   └── support/
+├── library-services/
+│   ├── access/
+│   ├── borrowing/
+│   ├── repository/
+│   ├── services/
+│   ├── turnitin/
+│   └── visit/
+└── student-organizations/
+    ├── conduct/
+    ├── governance/
+    └── resources/
 ```
 
-On `./deploy.sh`, Terraform uploads these files to S3, which automatically triggers the **ingest Lambda** for each file. The ingest Lambda extracts text (using Textract for PDFs) and adds it to the **OpenAI Vector Store**.
-
-### One-time: Create the Vector Store
-
-Before the first deploy, create the vector store and save its ID:
-
-```bash
-curl https://is215-openai.upou.io/v1/vector_stores \
-  -H "Authorization: Bearer $OPENAI_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"name": "upou-knowledge-base"}'
-# Copy the "id" field (vs_...) into .env and terraform.tfvars
-```
+To add new documents:
+1. Add the `.md` file to the appropriate folder above
+2. Add its S3 key and a short description to the `DOCUMENTS` dict in `backend/lambda/chat_handler.py`
+3. Run `./deploy.sh`
 
 ---
 
 ## Infrastructure (Terraform)
 
-Terraform manages: S3, two Lambda functions, S3-to-Lambda notification, and API Gateway.
+Terraform manages: S3 bucket, S3 file uploads, Lambda, and API Gateway.
 
 ### First-time deploy
 
 ```bash
 cd infra
 terraform init
-terraform plan   # preview — review before applying
-terraform apply  # type 'yes' to confirm
+terraform plan   # preview before applying
+terraform apply
 ```
 
 Outputs after apply:
@@ -248,13 +237,6 @@ Outputs after apply:
 | `api_endpoint` | Paste into `frontend/js/config.js` as `window.API_ENDPOINT` |
 | `s3_bucket` | Knowledge base bucket name |
 | `chat_lambda` | Chat handler function name |
-| `ingest_lambda` | Ingest handler function name |
-
-### Update infrastructure
-
-```bash
-terraform plan && terraform apply
-```
 
 ### Tear down
 
@@ -276,7 +258,7 @@ chmod +x deploy.sh
 This runs in order:
 1. Builds frontend → `frontend/dist/`
 2. Packages Lambda zip → `backend/lambda/lambda-deploy.zip`
-3. Runs `terraform apply` — uploads docs to S3, deploys Lambdas, API Gateway
+3. Runs `terraform apply` — uploads knowledge base to S3, deploys Lambda and API Gateway
 4. Injects the live API Gateway URL into `frontend/dist/js/config.js`
 
 ---
@@ -286,32 +268,27 @@ This runs in order:
 ```
 is215-chatbot/
 ├── frontend/
-│   ├── index.html          # Chat UI entry point
+│   ├── index.html             # Chat UI entry point
 │   ├── css/
-│   │   └── style.css       # Styles (UPOU maroon theme)
+│   │   └── style.css          # Styles (UPOU maroon theme)
 │   ├── js/
-│   │   ├── config.js       # window.API_ENDPOINT (overwritten at deploy)
-│   │   └── main.js         # jQuery chat logic + API calls
+│   │   ├── config.js          # window.API_ENDPOINT (overwritten at deploy)
+│   │   └── main.js            # jQuery chat logic + API calls
 │   ├── favicon.svg
-│   ├── build.js            # Copies files → dist/
-│   ├── server.js           # Local dev server (npm run dev)
+│   ├── build.js               # Copies files → dist/
+│   ├── server.js              # Local dev server (npm run dev)
 │   └── package.json
 ├── backend/
 │   └── lambda/
-│       ├── chat_handler.py    # RAG chat Lambda (API Gateway trigger)
-│       ├── ingest_handler.py  # Ingest Lambda (S3 trigger)
+│       ├── chat_handler.py    # Chat Lambda — function calling + S3 retrieval
 │       └── requirements.txt
 ├── infra/
-│   ├── main.tf                # S3, Lambda ×2, S3 notification, API Gateway
+│   ├── main.tf                # S3, Lambda, API Gateway
 │   ├── variables.tf
-│   ├── outputs.tf
-│   └── terraform.tfvars.example
+│   └── outputs.tf
 ├── knowledge-base/
-│   └── processed/             # UPOU source docs (PDF/TXT) → uploaded to S3
-├── documentation/
-│   └── architecture/
-│       └── IS215 - Project Architecture.png
-├── .env.example               # Template for all environment variables
+│   └── upou-ai-student-support-data/   # UPOU docs (Markdown) → uploaded to S3
+├── .env.example               # Template for environment variables
 ├── .envrc                     # Tells direnv to load .env
 ├── .gitignore
 ├── deploy.sh                  # One-command full deploy pipeline
@@ -325,9 +302,7 @@ is215-chatbot/
 | File | Committed | Purpose |
 |------|-----------|---------|
 | `.env.example` | Yes | Template — copy to `.env` and fill in |
-| `.env` | **No** | Actual credentials (AWS + OpenAI) |
-| `infra/terraform.tfvars.example` | Yes | Template — copy to `terraform.tfvars` |
-| `infra/terraform.tfvars` | **No** | Actual OpenAI key for Terraform |
+| `.env` | **No** | Actual credentials (AWS + OpenAI + TF_VAR_*) |
 | `.envrc` | Yes | Tells direnv to auto-load `.env` |
 
 ---

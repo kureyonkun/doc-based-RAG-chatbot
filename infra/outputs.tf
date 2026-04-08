@@ -12,8 +12,3 @@ output "chat_lambda" {
   description = "Chat handler Lambda function name"
   value       = aws_lambda_function.chat_handler.function_name
 }
-
-output "ingest_lambda" {
-  description = "Ingest handler Lambda function name"
-  value       = aws_lambda_function.ingest_handler.function_name
-}
