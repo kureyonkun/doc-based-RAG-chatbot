@@ -20,13 +20,14 @@ Knowledge base documents live in S3. The Lambda uses OpenAI function calling to 
 
 ## Tech Stack
 
-| Layer      | Technology                       |
-| ---------- | -------------------------------- |
-| Frontend   | HTML + CSS + JavaScript (jQuery) |
-| Backend    | AWS Lambda (Python 3.12)         |
+| Layer      | Technology                            |
+| ---------- | ------------------------------------- |
+| Frontend   | HTML + CSS + JavaScript (jQuery)      |
+| Hosting    | AWS EC2 (Nginx)                       |
+| Backend    | AWS Lambda (Python 3.12)              |
 | AI Engine  | OpenAI GPT-4o-mini (function calling) |
-| Storage    | Amazon S3                        |
-| Infra      | Terraform                        |
+| Storage    | Amazon S3                             |
+| Infra      | Terraform                             |
 
 ---
 
@@ -47,7 +48,16 @@ Verify in PowerShell (restart after installing):
 node -v && python --version && git --version
 ```
 
-### 2. WSL Setup
+### 2. SSH Key Setup (for EC2)
+
+Download `labsuser.pem` from your Learner Lab session (click the SSH button), then move it into WSL:
+
+```bash
+mkdir -p ~/.ssh
+mv /mnt/c/Users/<your-username>/Downloads/labsuser.pem ~/.ssh/labsuser.pem
+```
+
+### 3. WSL Setup
 
 Open PowerShell and enter WSL:
 
@@ -78,7 +88,7 @@ sudo apt update && sudo apt install terraform
 direnv --version && terraform -version
 ```
 
-### 3. Git Config
+### 4. Git Config
 
 ```bash
 git config --global user.name "Your Name"
@@ -119,6 +129,9 @@ OPENAI_API_BASE=https://is215-openai.upou.io/v1
 # Terraform picks these up automatically via TF_VAR_ prefix
 TF_VAR_openai_api_key=sk-proj-...
 TF_VAR_openai_api_base=https://is215-openai.upou.io/v1
+
+# EC2 — path to your Learner Lab SSH key
+EC2_KEY_PATH=~/.ssh/labsuser.pem
 ```
 
 Allow direnv to load it automatically:
@@ -219,7 +232,7 @@ To add new documents:
 
 ## Infrastructure (Terraform)
 
-Terraform manages: S3 bucket, S3 file uploads, Lambda, and API Gateway.
+Terraform manages: S3 bucket, S3 file uploads, Lambda, API Gateway, EC2 instance, and security group.
 
 ### First-time deploy
 
@@ -234,9 +247,12 @@ Outputs after apply:
 
 | Output | Use |
 |--------|-----|
-| `api_endpoint` | Paste into `frontend/js/config.js` as `window.API_ENDPOINT` |
+| `api_endpoint` | API Gateway URL (auto-injected into frontend config by deploy.sh) |
 | `s3_bucket` | Knowledge base bucket name |
 | `chat_lambda` | Chat handler function name |
+| `frontend_url` | Frontend URL served by EC2 |
+| `frontend_ip` | EC2 public IP |
+| `frontend_instance_id` | EC2 instance ID |
 
 ### Tear down
 
@@ -258,8 +274,11 @@ chmod +x deploy.sh
 This runs in order:
 1. Builds frontend → `frontend/dist/`
 2. Packages Lambda zip → `backend/lambda/lambda-deploy.zip`
-3. Runs `terraform apply` — uploads knowledge base to S3, deploys Lambda and API Gateway
+3. Runs `terraform apply` — uploads knowledge base to S3, deploys Lambda, API Gateway, and EC2
 4. Injects the live API Gateway URL into `frontend/dist/js/config.js`
+5. Waits for EC2 to pass status checks, then SCPs `frontend/dist/` to Nginx on the EC2 instance
+
+The frontend is then live at `http://<EC2-public-ip>`.
 
 ---
 
@@ -283,7 +302,7 @@ is215-chatbot/
 │       ├── chat_handler.py    # Chat Lambda — function calling + S3 retrieval
 │       └── requirements.txt
 ├── infra/
-│   ├── main.tf                # S3, Lambda, API Gateway
+│   ├── main.tf                # S3, Lambda, API Gateway, EC2
 │   ├── variables.tf
 │   └── outputs.tf
 ├── knowledge-base/
@@ -302,7 +321,7 @@ is215-chatbot/
 | File | Committed | Purpose |
 |------|-----------|---------|
 | `.env.example` | Yes | Template — copy to `.env` and fill in |
-| `.env` | **No** | Actual credentials (AWS + OpenAI + TF_VAR_*) |
+| `.env` | **No** | Actual credentials (AWS + OpenAI + TF_VAR_* + EC2_KEY_PATH) |
 | `.envrc` | Yes | Tells direnv to auto-load `.env` |
 
 ---

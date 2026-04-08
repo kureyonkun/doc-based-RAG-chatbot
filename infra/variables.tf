@@ -23,6 +23,11 @@ variable "knowledge_base_path" {
   default     = "../knowledge-base/upou-ai-student-support-data"
 }
 
+variable "key_name" {
+  description = "EC2 key pair name for SSH access (use 'vockey' for Learner Lab)"
+  default     = "vockey"
+}
+
 variable "openai_api_key" {
   description = "OpenAI API key"
   sensitive   = true

@@ -34,6 +34,64 @@ data "aws_iam_role" "lab_role" {
   name = "LabRole"
 }
 
+# ---------- EC2: Frontend ----------
+
+data "aws_ami" "amazon_linux" {
+  most_recent = true
+  owners      = ["amazon"]
+
+  filter {
+    name   = "name"
+    values = ["al2023-ami-*-x86_64"]
+  }
+}
+
+resource "aws_security_group" "frontend_sg" {
+  name        = "is215-frontend-sg"
+  description = "Allow HTTP and SSH inbound"
+
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_instance" "frontend" {
+  ami                    = data.aws_ami.amazon_linux.id
+  instance_type          = "t2.micro"
+  key_name               = var.key_name
+  vpc_security_group_ids = [aws_security_group.frontend_sg.id]
+
+  user_data = <<-EOF
+    #!/bin/bash
+    dnf install -y nginx
+    systemctl enable nginx
+    systemctl start nginx
+    mkdir -p /usr/share/nginx/html
+    chown -R ec2-user:ec2-user /usr/share/nginx/html
+  EOF
+
+  tags = {
+    Name = "is215-frontend"
+  }
+}
+
 # ---------- Lambda: Chat Handler (API Gateway → function calling → S3 → LLM) ----------
 
 resource "aws_lambda_function" "chat_handler" {
