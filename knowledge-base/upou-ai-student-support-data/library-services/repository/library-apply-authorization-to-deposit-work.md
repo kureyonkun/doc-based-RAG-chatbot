@@ -1,9 +1,10 @@
 # Apply for authorization to deposit and review work
+Source: https://upou-repository.freshdesk.com/support/solutions/articles/101000251790-03-apply-for-authorization-to-deposit-and-review-work
+Date verified: 09 April 2026
+Document type: operational
 
 **Created by:** Diego Maranan  
 **Modified on:** Mon, 7 Mar, 2022 at 6:26 AM
-
-[1](https://upou-repository.freshdesk.com/support/solutions/articles/101000251790-03-apply-for-authorization-to-deposit-and-review-work)
 
 ---
 
@@ -27,5 +28,3 @@ The Repository Manager will verify your identity (and coordinate with the Facult
 Which Collections you will be allowed to deposit to will be based on your role(s) in the UPOU community. You may also be authorized to manage Communities and Collections based on your role(s). For details, see **What kind of works can you deposit in the Repository?** **Who is allowed to deposit work?**
 
 If you encounter any problems with the Repository or would like to request a feature, please **file a ticket** or email **repository.mailer@upou.edu.ph**.
-
-[1](https://upou-repository.freshdesk.com/support/solutions/articles/101000251790-03-apply-for-authorization-to-deposit-and-review-work)

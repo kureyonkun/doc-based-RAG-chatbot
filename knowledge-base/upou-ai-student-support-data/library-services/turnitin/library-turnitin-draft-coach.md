@@ -1,10 +1,11 @@
 # Turnitin Draft Coach
+Source: https://library.upou.edu.ph/turnitin-draft-coach/
+Date verified: 09 April 2026
+Document type: operational
 
 Turnitin Draft Coach provides students with a tool to check their written work for similarity and citation issues directly within **Google Docs** using their official UP accounts.  
 
 The service allows users to improve their writing before final submission by offering instant feedback through Turnitin’s similarity checking tool.
-
-[1](https://library.upou.edu.ph/turnitin-draft-coach/)
 
 ---
 
@@ -40,6 +41,3 @@ To use Draft Coach:
 
 4. **Start**  
    Click **Continue to Draft Coach**.
- 
-[1](https://library.upou.edu.ph/turnitin-draft-coach/)
-

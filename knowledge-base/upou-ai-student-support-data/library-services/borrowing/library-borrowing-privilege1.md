@@ -1,4 +1,8 @@
 # Borrow From Our Library
+Source: https://library.upou.edu.ph/borrow-from-our-library/
+Last verified: 09 April 2026
+Document type: operational
+
 UPOU Library collection is continually developed to support university programs and courses.  
 It includes:
 - Books  
@@ -8,7 +12,6 @@ It includes:
 - Supplementary materials  
 
 Resources are available in both **digital** and **non-digital** formats.  
-[1](https://library.upou.edu.ph/borrow-from-our-library/)
 
 ---
 
@@ -105,4 +108,3 @@ Monday – Saturday
 
 For assistance with referral requests, you may contact UPOU Library at:  
 **(049) 536-5998** or email **library@upou.edu.ph**  
-[1](https://library.upou.edu.ph/borrow-from-our-library/)

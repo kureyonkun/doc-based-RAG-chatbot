@@ -1,9 +1,10 @@
 # Deposit your work in the Repository
+Source: https://upou-repository.freshdesk.com/support/solutions/articles/101000254354-04-deposit-your-work-in-the-repository
+Date verified: 09 April 2026
+Document type: operational
 
 **Created by:** Diego Maranan  
 **Modified on:** Mon, 7 Mar, 2022 at 6:41 AM
-
-[1](https://upou-repository.freshdesk.com/support/solutions/articles/101000254354-04-deposit-your-work-in-the-repository)
 
 ---
 
@@ -69,5 +70,3 @@
 ---
 
 If you encounter any problems with the Repository or would like to request a feature, please **file a ticket** or email **repository.mailer@upou.edu.ph**.
-
-[1](https://upou-repository.freshdesk.com/support/solutions/articles/101000254354-04-deposit-your-work-in-the-repository)

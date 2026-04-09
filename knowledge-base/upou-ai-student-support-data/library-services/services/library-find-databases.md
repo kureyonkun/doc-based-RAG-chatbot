@@ -1,10 +1,11 @@
 # Find Databases
+Source: https://library.upou.edu.ph/find-databases/
+Date verified: 09 April 2026
+Document type: operational
 
 Explore various resources including journal databases, ebooks, dictionaries, encyclopedias, government documents, and more.
 
 Subscription-based databases are available only to UP community members.
-
-[1](https://library.upou.edu.ph/find-databases/)
 
 ---
 
@@ -418,5 +419,3 @@ The World Bank Open Knowledge Repository (OKR) is The World Bank’s official op
 
 **Open Access**  
 **Formats:** Books, Reports, Journals, Serials
-
-[1](https://library.upou.edu.ph/find-databases/)

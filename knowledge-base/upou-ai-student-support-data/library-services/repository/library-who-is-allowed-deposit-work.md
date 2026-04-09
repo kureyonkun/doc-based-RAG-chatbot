@@ -1,7 +1,7 @@
-# Who is allowed to deposit work?
-# What kind of works can you deposit in the Repository?
-
-[1](https://upou-repository.freshdesk.com/support/solutions/articles/101000251791-who-can-deposit-work-in-the-repository-what-can-you-deposit-#typesofwork)
+# Who is allowed to deposit work and what kind of works can you deposit in the Repository?
+Source: https://upou-repository.freshdesk.com/support/solutions/articles/101000251791-who-can-deposit-work-in-the-repository-what-can-you-deposit-#typesofwork
+Date verified: 09 April 2026
+Document type: policy
 
 ---
 
@@ -112,5 +112,3 @@ Once students have deposited their final theses, dissertations, or special proje
 ## Need help?
 
 If you encounter any problems with the Repository or would like to request a feature, please **file a ticket** or email **repository.mailer@upou.edu.ph**.
-
-[1](https://upou-repository.freshdesk.com/support/solutions/articles/101000251791-who-can-deposit-work-in-the-repository-what-can-you-deposit-#typesofwork)

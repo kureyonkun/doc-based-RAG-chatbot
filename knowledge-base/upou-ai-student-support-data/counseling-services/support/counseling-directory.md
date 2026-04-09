@@ -1,5 +1,7 @@
-# University of the Philippines
-# Directory of Mental Health Service Providers
+# Directory of UP Mental Health Service Providers
+Source: https://up.edu.ph/wp-content/uploads/2022/10/UP-OSDS-MH-Directory.pdf
+Last verified: 09 April 2026
+Document type: operational
 
 **UP Student Affairs and Services**
 **Version 13 | August 2022**
