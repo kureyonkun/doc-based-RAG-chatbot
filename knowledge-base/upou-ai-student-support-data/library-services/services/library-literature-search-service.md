@@ -1,4 +1,7 @@
 # Literature Search Service
+Source: https://library.upou.edu.ph/literature-search-service/
+Date verified: 09 April 2026
+Document type: operational
 
 The Literature Search Service assists users in conducting **thorough and effective searches for scholarly literature** on specific topics or research areas.  
 This service delivers a curated list or bibliography of available resources, including:
@@ -7,8 +10,6 @@ This service delivers a curated list or bibliography of available resources, inc
 - Journal articles  
 - Theses and dissertations  
 - Open educational resources  
-
-[1](https://library.upou.edu.ph/literature-search-service/)
 
 ---
 
@@ -52,7 +53,4 @@ Monday – Saturday
 ## Contact Us
 
 For assistance with referral requests, you may contact UPOU Library at:  
-**(049) 536-5998** or email **library@upou.edu.ph**  
-[1](https://library.upou.edu.ph/literature-search-service/)
-
-
+**(049) 536-5998** or email **library@upou.edu.ph**
