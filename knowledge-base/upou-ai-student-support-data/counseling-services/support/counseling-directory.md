@@ -1,5 +1,4 @@
-# University of the Philippines
-# Directory of Mental Health Service Providers
+# Directory of UP Mental Health Service Providers
 
 **UP Student Affairs and Services**
 **Version 13 | August 2022**
