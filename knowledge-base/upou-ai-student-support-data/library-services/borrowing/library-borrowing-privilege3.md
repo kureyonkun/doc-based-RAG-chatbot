@@ -1,7 +1,9 @@
 # Borrow from Other Libraries
+Source: https://library.upou.edu.ph/borrow-from-other-libraries/
+Date verified: 09 April 2026
+Document type: operational
 
 The university library offers **interlibrary loan services** to help the university community access materials that are **not available in the UPOU collection** but are held by other libraries, as permitted. This arrangement is facilitated **directly between libraries**.
-[1](https://library.upou.edu.ph/borrow-from-other-libraries/)
 
 ---
 
@@ -49,5 +51,3 @@ Monday – Saturday
 
 For assistance with referral requests, you may contact UPOU Library at:  
 **(049) 536-5998** or email **library@upou.edu.ph**  
-[1](https://library.upou.edu.ph/borrow-from-other-libraries/)
-
