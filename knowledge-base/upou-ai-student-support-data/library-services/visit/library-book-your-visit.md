@@ -1,4 +1,7 @@
 # Book Your Visit
+Source: https://library.upou.edu.ph/book-your-visit/
+Date verified: 09 April 2026
+Document type: operational
 
 The university library is open for **onsite visits**.  
 **Non‑UP users** are highly encouraged to **make an appointment in advance** to:
@@ -8,7 +11,6 @@ The university library is open for **onsite visits**.
 - Receive recommendations for related materials  
 
 Slots are limited, as the library can only accommodate a number of researchers at a time.
-[1](https://library.upou.edu.ph/book-your-visit/)
 
 ---
 
@@ -49,4 +51,3 @@ For **non‑UP users**:
 1. Fill out the **seat reservation form**.  
 2. Booking requests will be **acknowledged and confirmed via email**.  
 [1](https://library.upou.edu.ph/book-your-visit/)
-
