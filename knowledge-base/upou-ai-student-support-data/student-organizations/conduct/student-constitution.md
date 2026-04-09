@@ -1,8 +1,10 @@
 # UPOU Student Constitution
+Source: https://osa.upou.edu.ph/student-constitution/
+Last verified: 09 April 2026
+Document type: policy
+
 ### Constitution of the Students of the University of the Philippines Open University  
 _Last Updated 5 October 2022_
-
-[1](https://osa.upou.edu.ph/student-constitution/)
 
 ---
 
@@ -411,5 +413,3 @@ Section 3. Any amendment to, or revision of this Constitution under Section 1 a 
 This Constitution shall take effect upon its ratification in a university-wide plebiscite called for this purpose, by a majority vote of all the votes cast by students qualified to vote under the University Election Code. It shall take precedence over any and all existing policies, rules and regulations.
 
 We the undersigned, as active members of the UPOU Provisional Committee, certify that we have reviewed this Constitution in its entirety and hereby submit for consideration this draft to the student body.
-
-[1](https://osa.upou.edu.ph/student-constitution/)

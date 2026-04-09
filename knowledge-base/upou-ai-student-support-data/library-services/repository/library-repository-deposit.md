@@ -1,4 +1,7 @@
 # Repository Deposit
+Source: https://library.upou.edu.ph/repository-deposit/
+Date verified: 09 April 2026
+Document type: operational
 
 **UPLOAD** is the university’s **institutional repository**, an open‑access database of scholarly outputs.  
 It includes:
@@ -9,8 +12,6 @@ It includes:
 - Working papers  
 - Reports  
 - Datasets  
-
-[1](https://library.upou.edu.ph/repository-deposit/)
 
 ---
 

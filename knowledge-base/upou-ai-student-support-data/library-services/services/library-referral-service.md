@@ -1,8 +1,9 @@
 # Referral Service
+Source: https://library.upou.edu.ph/referral-service/
+Date verified: 09 April 2026
+Document type: operational
 
 The University Library issues **referrals** to facilitate access to **research materials, special collections, and unique resources** at libraries **outside the UP System**.  
-
-[1](https://library.upou.edu.ph/referral-service/)
 
 ---
 
@@ -41,6 +42,3 @@ Monday – Saturday
 
 For assistance with referral requests, you may contact UPOU Library at:  
 **(049) 536-5998** or email **library@upou.edu.ph**  
-
-[1](https://library.upou.edu.ph/referral-service/)
-

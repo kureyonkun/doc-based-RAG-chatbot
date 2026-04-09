@@ -1,5 +1,7 @@
-## Library Borrow & Request Portal
-
+# Library Borrow & Request Portal
+Source: https://docs.google.com/forms/d/e/1FAIpQLSdNWgkQmO3LceFdc4OruWI_FhxkpbtvtGib6LSrpuB26FmdiA/viewform?pli=1
+Last verified: 09 April 2026
+Document type: operational
 
 **CONNECT, DISCOVER, AND ACCESS YOUR LIBRARY RESOURCES WITH EASE.**
 
@@ -16,6 +18,3 @@ Library Catalog: http://ilib.upou.edu.ph/
 
 Subscription Access via OpenAthens (UP Mail or OA Account Required): https://www.openathens.net/
 UPLOAD Repository: https://repository.upou.edu.ph/home
-
-
-[1](https://docs.google.com/forms/d/e/1FAIpQLSdNWgkQmO3LceFdc4OruWI_FhxkpbtvtGib6LSrpuB26FmdiA/viewform?pli=1)

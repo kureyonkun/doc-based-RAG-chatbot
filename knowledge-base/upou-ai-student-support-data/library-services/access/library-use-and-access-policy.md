@@ -1,7 +1,9 @@
-# University of the Philippines
 # Proposed University Library System Access and Use Policy
-### with Implementing Rules and Regulations
-*April 2023*
+Source: https://drive.google.com/file/d/1EUXMWoeSEA0CRDp0rwGwdsWCDh0Aqim9/view
+Last verified: 09 April 2026
+Document type: policy
+
+### with Implementing Rules and Regulations (April 2023)
 
 ---
 

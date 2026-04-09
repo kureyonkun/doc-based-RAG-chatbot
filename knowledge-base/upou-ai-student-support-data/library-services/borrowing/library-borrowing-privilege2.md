@@ -1,6 +1,9 @@
 # Borrow from Other CU Libraries
+Source: https://library.upou.edu.ph/borrow-from-other-cu-libraries/
+Date verified: 09 April 2026
+Document type: operational
+
 Members of UP Community may access and borrow materials from **any library across the UP System**.  
-[1](https://library.upou.edu.ph/borrow-from-other-cu-libraries/)
 
 Below is the general guide for borrowing from Constituent University (CU) libraries.
 
@@ -62,7 +65,4 @@ Monday – Saturday
 ## Contact Us
 
 For assistance with referral requests, you may contact UPOU Library at:  
-**(049) 536-5998** or email **library@upou.edu.ph**  
-[1](https://library.upou.edu.ph/borrow-from-other-cu-libraries/)
-
-
+**(049) 536-5998** or email **library@upou.edu.ph**
