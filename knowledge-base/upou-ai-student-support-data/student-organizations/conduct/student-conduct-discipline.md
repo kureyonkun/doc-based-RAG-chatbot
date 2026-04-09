@@ -1,7 +1,9 @@
 # Rules and Regulations on Student Conduct and Discipline
-_Last Updated 5 March 2024_
+Source: https://osa.upou.edu.ph/rules-and-regulations-on-student-conduct-and-discipline/
+Last verified: 09 April 2026
+Document type: policy
 
-[1](https://osa.upou.edu.ph/rules-and-regulations-on-student-conduct-and-discipline/)
+_Last Updated 5 March 2024_
 
 ---
 
@@ -709,6 +711,3 @@ These rules shall take effect within 15 days upon approval of the University Cou
 
 11. **UP Mindanao Student Handbook.** (2020).  
     Retrieved from: https://www2.upmin.edu.ph/images/2020/Student%20Handbook%20-%20pages%20.pdf
-
-
-[1](https://osa.upou.edu.ph/rules-and-regulations-on-student-conduct-and-discipline/)
