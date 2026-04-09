@@ -1,7 +1,10 @@
 # Guidelines for Official Recognition of University-Based Student Organizations
-### Committee for Accreditation of Student Organizations (CASO)
+Source: https://osa.upou.edu.ph/caso-guidelines/
+Last verified: 09 April 2026
+Document type: operational
 
-[1](https://osa.upou.edu.ph/caso-guidelines/)
+### Committee for Accreditation of Student Organizations (CASO)
+_Last updated 21 November 2023_
 
 ---
 
@@ -284,6 +287,3 @@ Every term, organizations must submit:
 16. UP Visayas. (2018). UP Handbook for Students. Retrieved from https://www.upv.edu.ph/files/upv-handbook-2018.pdf
 17. UP Visual Identity Guidebook. (2017). Retrieved from https://up.edu.ph/wp-content/uploads/2017/03/VIG-layout-Jan-2017B-compressed.pdf
 18. UPOU Student Disciplinary Guidelines. (2023). Retrieved from https://url.upou.edu.ph/studentdisciplinary
-
-
-[1](https://osa.upou.edu.ph/caso-guidelines/)
