@@ -57,6 +57,18 @@ mkdir -p ~/.ssh
 mv /mnt/c/Users/<your-username>/Downloads/labsuser.pem ~/.ssh/labsuser.pem
 ```
 
+Then set the correct permissions (SSH will refuse the key otherwise):
+
+```bash
+chmod 400 ~/.ssh/labsuser.pem
+```
+
+**Common issues:**
+
+- **Use the WSL path, not the Windows path.** In WSL, your Windows `C:\` drive is at `/mnt/c/`. Set `EC2_KEY_PATH=~/.ssh/labsuser.pem` in `.env` — do not use a Windows-style path like `C:\Users\...`.
+- **`~` does not expand inside `.env`.** `deploy.sh` handles this automatically (`EC2_KEY_PATH=~/.ssh/labsuser.pem` is fine to write in `.env`), but if you ever reference the path directly in a shell command, use `$HOME/.ssh/labsuser.pem` instead.
+- **Learner Lab rotates your key every session.** If SSH starts failing after a new Learner Lab session, re-download `labsuser.pem` and repeat the steps above.
+
 ### 3. WSL Setup
 
 Open PowerShell and enter WSL:
