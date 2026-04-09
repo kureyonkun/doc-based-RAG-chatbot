@@ -276,7 +276,7 @@ This runs in order:
 2. Packages Lambda zip → `backend/lambda/lambda-deploy.zip`
 3. Runs `terraform apply` — uploads knowledge base to S3, deploys Lambda, API Gateway, and EC2
 4. Injects the live API Gateway URL into `frontend/dist/js/config.js`
-5. Waits for EC2 to pass status checks, then SCPs `frontend/dist/` to Nginx on the EC2 instance
+5. Polls via SSH until EC2 is ready, then SCPs `frontend/dist/` to Nginx on the EC2 instance
 
 The frontend is then live at `http://<EC2-public-ip>`.
 
