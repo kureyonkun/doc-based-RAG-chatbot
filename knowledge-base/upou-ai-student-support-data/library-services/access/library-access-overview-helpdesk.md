@@ -1,4 +1,7 @@
 # UPOU Library Resources and Services 
+Source: https://helpdesk.upou.edu.ph/support/solutions/articles/48001149025-upou-library-resources-and-services
+Last verified: 09 April 2026
+Document type: operational 
 
 **Modified on:** Mon, Mar 8, 2021 at 2:37 PM
 

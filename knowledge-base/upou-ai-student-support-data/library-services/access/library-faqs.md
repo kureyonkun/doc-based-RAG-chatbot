@@ -1,6 +1,7 @@
 # Library FAQs 
-[1](https://library.upou.edu.ph/library-faqs/)
-
+Source: https://library.upou.edu.ph/library-faqs/
+Last verified: 09 April 2026
+Document type: operational
 
 ---
 
@@ -144,5 +145,3 @@ University community members can log in using their UP mail (@up.edu.ph).
 Yes, students can request a **library orientation session**.  
 The session guides users on how to effectively use library materials and tools to find quality information.  
 To request a session, email the library at **library@upou.edu.ph**.
-
-[1](https://library.upou.edu.ph/library-faqs/)
