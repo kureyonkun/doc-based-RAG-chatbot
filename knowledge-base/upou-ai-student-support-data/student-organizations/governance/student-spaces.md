@@ -1,4 +1,7 @@
 # Student Spaces
+Source: https://osa.upou.edu.ph/student-spaces/
+Last verified: 09 April 2026
+Document type: operational
 
 ## Tagpuan sa OU
 
@@ -14,5 +17,3 @@ If there are technical difficulties, please reach out to:
 
 - **Email:** techsupport@upou.edu.ph  
 - **Facebook:** facebook.com/tagpuanhelpdesk
-
-[1](https://osa.upou.edu.ph/student-spaces/)
