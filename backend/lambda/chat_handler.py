@@ -4,12 +4,14 @@ import boto3
 from openai import OpenAI
 import logging
 
+DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
+
 logger = logging.getLogger()
-logger.setLevel(logging.DEBUG)
+
 
 S3_BUCKET = os.environ['S3_BUCKET_NAME']
 
-logger.debug("S3_BUCKET=%s", S3_BUCKET)
+# logger.debug("S3_BUCKET=%s", S3_BUCKET)
 
 SYSTEM_PROMPT = (
     "You are an AI helpdesk assistant for UP Open University (UPOU), "
@@ -108,11 +110,11 @@ def concatenate_files(file_path_list:list):
     combined_content = ''
 
     for i in file_path_list:
-        print("i:")
-        print(i)
+        # print("i:")
+        # print(i)
         response = s3.get_object(Bucket=S3_BUCKET, Key=i)
         content = response["Body"].read().decode("utf-8")
-        print(content)
+        # print(content)
         combined_content = combined_content + "\n\n" + content
     
     return combined_content
@@ -294,11 +296,9 @@ DIRECTORY_MAP = {
   }
 
 def func_call(fn:str):
-    logger.info('func_call called...')
     # func_result = FUNCTION_MAP.get(fn)
     s3_path = DIRECTORY_MAP[fn.strip()]
     
-    logger.debug("S3 Path: %s", s3_path)
 
     if s3_path is not None:
         # default_func(s3_path)
@@ -341,23 +341,23 @@ def route_question(question: str):
         args = json.loads(tc.function.arguments)
         path = DIRECTORY_MAP.get(fn, "unknown")
 
-        print(f"  Function  : {fn}")
-        print(f"  Directory : {path}")
-        print(f"  Query arg : {args.get('query')}")
-        print()
-        print('-------------------------')
+        # print(f"  Function  : {fn}")
+        # print(f"  Directory : {path}")
+        # print(f"  Query arg : {args.get('query')}")
+        # print()
+        # print('-------------------------')
 
-        logger.debug("fn=%s", fn)
-        logger.debug("Directory=%s", path)
-        logger.debug("Query arg =%s", args.get('query'))
+        # logger.debug("fn=%s", fn)
+        # logger.debug("Directory=%s", path)
+        # logger.debug("Query arg =%s", args.get('query'))
 
         func_call_result = func_call(fn)
 
-        logger.debug("func_call_result=%s", func_call_result)
+        # logger.debug("func_call_result=%s", func_call_result)
 
         if func_call_result is not None:
             result = result + str(func_call_result)
-            logger.info("result: %s", result)
+            # logger.info("result: %s", result)
         else:
             return "No information is found in the knowledebase."
     return result
@@ -397,16 +397,16 @@ def lambda_handler(event, context):
     
     print('user_message:' + user_message)
 
-    logger.debug("user_message=%s", user_message)
-    logger.info("Function started")
+    # logger.debug("user_message=%s", user_message)
+    # logger.info("Function started")
 
-    logger.info(
-        "user_message",
-        extra={
-            "user_message": user_message,
-            "request_id": context.aws_request_id,
-        },
-    )
+    # logger.info(
+    #     "user_message",
+    #     extra={
+    #         "user_message": user_message,
+    #         "request_id": context.aws_request_id,
+    #     },
+    # )
 
 
     if not user_message:
@@ -423,7 +423,7 @@ def lambda_handler(event, context):
         # answer       = _chat(client, user_message, context_text)
         # return _response(200, {"response": answer})
 
-        logger.debug("context_text=%s", context_text)
+        # logger.debug("context_text=%s", context_text)
 
         return _response(200, {"response": context_text})
     except Exception as exc:
