@@ -1,6 +1,11 @@
 # Copy this file to terraform.tfvars and fill in your values.
 # Never commit terraform.tfvars — it is gitignored.
 
-openai_api_key         = ""
-openai_api_base        = "https://is215-openai.upou.io/v1"
-openai_vector_store_id = ""
+# ── OpenAI ────────────────────────────────────────────────────────────────────
+openai_api_key  = ""
+openai_api_base = "https://is215-openai.upou.io/v1"
+
+# ── S3 bucket name (REQUIRED) ─────────────────────────────────────────────────
+# S3 bucket names are globally unique across ALL of AWS, so every teammate
+# must pick their own suffix (name/initials) to avoid collisions.
+s3_bucket_name = "is215-upou-student-support-kb-<your-name>"
