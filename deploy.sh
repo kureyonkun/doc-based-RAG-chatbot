@@ -33,7 +33,17 @@ cd ..
 echo "[2/4] Packaging Lambda..."
 cd backend/lambda
 rm -rf package lambda-deploy.zip
-python3 -m pip install -r requirements.txt -t package/ -q
+
+# Use platform targeting to download AWS Lambda-compatible (Linux) binaries from macOS
+python3 -m pip install \
+    --platform manylinux2014_x86_64 \
+    --target package/ \
+    --implementation cp \
+    --python-version 3.12 \
+    --only-binary=:all: \
+    --upgrade \
+    -r requirements.txt -q
+
 cd package
 zip -r ../lambda-deploy.zip . -q
 cd ..
