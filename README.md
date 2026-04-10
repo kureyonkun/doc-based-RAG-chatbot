@@ -154,6 +154,25 @@ direnv allow
 
 > **Note:** Learner Lab credentials expire every ~4 hours. Update `.env` with fresh creds each session — direnv picks them up automatically.
 
+### 3. Set Up Terraform Variables (REQUIRED)
+
+Each teammate deploys to their own AWS Learner Lab, but **S3 bucket names are globally unique across all of AWS**, so every teammate must pick their own bucket name suffix to avoid collisions.
+
+```bash
+cp infra/terraform.tfvars.example infra/terraform.tfvars
+nano infra/terraform.tfvars
+```
+
+Set a unique `s3_bucket_name` with your name/initials:
+
+```hcl
+s3_bucket_name = "is215-upou-student-support-kb-<your-name>"
+```
+
+Example: `is215-upou-student-support-kb-ervin`.
+
+> If you skip this step, you'll hit a `BucketAlreadyExists` error on `terraform apply` because another teammate already claimed the default name.
+
 ---
 
 ## Frontend
@@ -202,7 +221,7 @@ pip install -r requirements.txt
 
 export OPENAI_API_KEY=sk-proj-...
 export OPENAI_API_BASE=https://is215-openai.upou.io/v1
-export S3_BUCKET_NAME=is215-upou-student-support-kb
+export S3_BUCKET_NAME=is215-upou-student-support-kb-<your-name>
 
 python -c "
 import chat_handler, json
@@ -314,9 +333,10 @@ is215-chatbot/
 │       ├── chat_handler.py    # Chat Lambda — function calling + S3 retrieval
 │       └── requirements.txt
 ├── infra/
-│   ├── main.tf                # S3, Lambda, API Gateway, EC2
+│   ├── main.tf                    # S3, Lambda, API Gateway, EC2
 │   ├── variables.tf
-│   └── outputs.tf
+│   ├── outputs.tf
+│   └── terraform.tfvars.example   # Template — copy to terraform.tfvars
 ├── knowledge-base/
 │   └── upou-ai-student-support-data/   # UPOU docs (Markdown) → uploaded to S3
 ├── .env.example               # Template for environment variables
@@ -335,6 +355,8 @@ is215-chatbot/
 | `.env.example` | Yes | Template — copy to `.env` and fill in |
 | `.env` | **No** | Actual credentials (AWS + OpenAI + TF_VAR_* + EC2_KEY_PATH) |
 | `.envrc` | Yes | Tells direnv to auto-load `.env` |
+| `infra/terraform.tfvars.example` | Yes | Template — copy to `infra/terraform.tfvars` |
+| `infra/terraform.tfvars` | **No** | Per-teammate overrides (unique `s3_bucket_name`) |
 
 ---
 
