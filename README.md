@@ -114,8 +114,8 @@ git config --global user.email "your-email@up.edu.ph"
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/<your-username>/is215-chatbot.git
-cd is215-chatbot
+git clone https://github.com/<your-username>/ai-chatbot.git
+cd ai-chatbot
 ```
 
 ### 2. Set Up Environment Variables
@@ -136,11 +136,11 @@ AWS_REGION=us-east-1
 
 # OpenAI — shared with team via secure channel
 OPENAI_API_KEY=sk-proj-...
-OPENAI_API_BASE=https://is215-openai.upou.io/v1
+OPENAI_API_BASE=https://api.openai.com/v1
 
 # Terraform picks these up automatically via TF_VAR_ prefix
 TF_VAR_openai_api_key=sk-proj-...
-TF_VAR_openai_api_base=https://is215-openai.upou.io/v1
+TF_VAR_openai_api_base=https://api.openai.com/v1
 
 # EC2 — path to your Learner Lab SSH key
 EC2_KEY_PATH=~/.ssh/labsuser.pem
@@ -166,10 +166,10 @@ nano infra/terraform.tfvars
 Set a unique `s3_bucket_name` with your name/initials:
 
 ```hcl
-s3_bucket_name = "is215-upou-student-support-kb-<your-name>"
+s3_bucket_name = "ai-assistant-kb-<your-name>"
 ```
 
-Example: `is215-upou-student-support-kb-ervin`.
+Example: `ai-assistant-kb-ervin`.
 
 > If you skip this step, you'll hit a `BucketAlreadyExists` error on `terraform apply` because another teammate already claimed the default name.
 
@@ -220,12 +220,12 @@ cd backend/lambda
 pip install -r requirements.txt
 
 export OPENAI_API_KEY=sk-proj-...
-export OPENAI_API_BASE=https://is215-openai.upou.io/v1
-export S3_BUCKET_NAME=is215-upou-student-support-kb-<your-name>
+export OPENAI_API_BASE=https://api.openai.com/v1
+export S3_BUCKET_NAME=ai-assistant-kb-<your-name>
 
 python -c "
 import chat_handler, json
-event = {'body': json.dumps({'message': 'How do I apply to UPOU?'})}
+event = {'body': json.dumps({'message': 'What is in getting-started?'})}
 print(chat_handler.lambda_handler(event, None))
 "
 ```
@@ -234,14 +234,13 @@ print(chat_handler.lambda_handler(event, None))
 
 ## Knowledge Base
 
-Documents are stored in `knowledge-base/upou-ai-student-support-data/` and uploaded to S3 on every deploy. The Lambda reads them on demand — no preprocessing or vector indexing required.
+Documents are stored in `knowledge-base/` and uploaded to S3 on every deploy. The Lambda reads them on demand — no preprocessing or vector indexing required.
 
 ```
-knowledge-base/upou-ai-student-support-data/
-├── counseling-services/
-│   ├── overview/
-│   └── support/
-├── library-services/
+knowledge-base/
+├── getting-started/
+├── policies/
+├── <your-category>/
 │   ├── access/
 │   ├── borrowing/
 │   ├── repository/
@@ -316,11 +315,11 @@ The frontend is then live at `http://<EC2-public-ip>`.
 ## Project Structure
 
 ```
-is215-chatbot/
+ai-chatbot/
 ├── frontend/
 │   ├── index.html             # Chat UI entry point
 │   ├── css/
-│   │   └── style.css          # Styles (UPOU maroon theme)
+│   │   └── style.css          # Styles
 │   ├── js/
 │   │   ├── config.js          # window.API_ENDPOINT (overwritten at deploy)
 │   │   └── main.js            # jQuery chat logic + API calls

@@ -271,26 +271,7 @@ $(function () {
     // Set title and time if it's the first message
     if (!chat.messages || chat.messages.length === 0) {
       chat.title = text.substring(0, 22) + (text.length > 22 ? '...' : '');
-      
-      // Determine context for description based on keywords from the user's first prompt
-      const lowerText = text.toLowerCase();
-      let contextDesc = text.substring(0, 35) + (text.length > 35 ? '...' : ''); // Default fallback
-      
-      if (lowerText.includes('apply') || lowerText.includes('admission') || lowerText.includes('requirement')) {
-        contextDesc = 'Admission requirements & deadlines';
-      } else if (lowerText.includes('enroll') || lowerText.includes('register') || lowerText.includes('process')) {
-        contextDesc = 'Assistance with enrollment steps';
-      } else if (lowerText.includes('program') || lowerText.includes('degree') || lowerText.includes('course')) {
-        contextDesc = 'Academic programs & degrees';
-      } else if (lowerText.includes('library') || lowerText.includes('counseling') || lowerText.includes('support')) {
-        contextDesc = 'Guidance on student support services';
-      } else if (lowerText.includes('fee') || lowerText.includes('pay') || lowerText.includes('tuition')) {
-        contextDesc = 'Tuition fees and payments';
-      } else if (lowerText.includes('org') || lowerText.includes('council') || lowerText.includes('conduct')) {
-        contextDesc = 'Student organizations & conduct';
-      }
-      
-      chat.desc = contextDesc;
+      chat.desc  = text.substring(0, 50) + (text.length > 50 ? '...' : '');
       const now = new Date();
       chat.time = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
     }

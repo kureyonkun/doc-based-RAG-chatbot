@@ -2,34 +2,21 @@ import json
 import os
 import boto3
 from openai import OpenAI
-from dotenv import load_dotenv
-
-load_dotenv()
-
-import logging
 
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
-
-logger = logging.getLogger()
 
 if os.environ.get("LOCAL_MODE") == "true":
     S3_RETRIEVAL_FUNCTION_NAME = "local"
 else:
-    S3_RETRIEVAL_FUNCTION_NAME = os.environ["S3_RETRIEVAL_FUNCTION_NAME"]
+    S3_RETRIEVAL_FUNCTION_NAME = os.environ.get("S3_RETRIEVAL_FUNCTION_NAME", "")
 
 OPENAI_API_KEY = os.environ["OPENAI_API_KEY"]
 OPENAI_API_BASE = os.environ["OPENAI_API_BASE"]
 OPENAI_MODEL = os.environ["OPENAI_MODEL"]
 
-SYSTEM_PROMPT = (
-    "You are an AI helpdesk assistant for UP Open University (UPOU), "
-    "specializing in Student Support Services. "
-    "Help students, faculty, and staff with questions about admission, enrollment, "
-    "academic programs, tuition fees, academic calendar, and university policies. "
-    "Use the get_document tool to retrieve relevant information before answering. "
-    "If the retrieved documents don't cover the question, say so clearly and advise the user "
-    "to contact UPOU directly at helpdesk@upou.edu.ph or visit upou.edu.ph. "
-    "Be friendly, clear, and concise."
+SYSTEM_PROMPT = os.environ.get(
+    "SYSTEM_PROMPT",
+    "You are a helpful AI assistant. Answer questions using the provided context documents."
 )
 
 def _invoke_s3_retrieval(query: str) -> dict:

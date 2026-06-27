@@ -3,9 +3,13 @@
 
 # ── OpenAI ────────────────────────────────────────────────────────────────────
 openai_api_key  = ""
-openai_api_base = "https://is215-openai.upou.io/v1"
+openai_api_base = "https://api.openai.com/v1"
+openai_model    = "gpt-4o-mini"
+
+# ── System Prompt ─────────────────────────────────────────────────────────────
+system_prompt = "You are a helpful AI assistant. Answer questions using the provided context documents."
 
 # ── S3 bucket name (REQUIRED) ─────────────────────────────────────────────────
 # S3 bucket names are globally unique across ALL of AWS, so every teammate
 # must pick their own suffix (name/initials) to avoid collisions.
-s3_bucket_name = "is215-upou-student-support-kb-<your-name>"
+s3_bucket_name = "ai-assistant-kb-<your-name>"

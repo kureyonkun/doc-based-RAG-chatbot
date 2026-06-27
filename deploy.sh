@@ -2,7 +2,7 @@
 set -e
 
 echo "================================"
-echo "IS215 — Deploy Pipeline"
+echo "AI Chatbot — Deploy Pipeline"
 echo "================================"
 
 # Check AWS credentials
@@ -47,7 +47,7 @@ python3 -m pip install \
 cd package
 zip -r ../lambda-deploy.zip . -q
 cd ..
-zip lambda-deploy.zip chat_handler.py -q
+zip lambda-deploy.zip chat_handler.py s3_retrieval.py -q
 rm -rf package
 echo "Lambda packaged → backend/lambda/lambda-deploy.zip"
 cd ../..

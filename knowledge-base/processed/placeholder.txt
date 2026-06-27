@@ -1,1 +1,1 @@
-UPOU Student Support Services placeholder
+This folder is reserved for any preprocessed document outputs.

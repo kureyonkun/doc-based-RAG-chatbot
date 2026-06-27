@@ -17,15 +17,15 @@ resource "aws_s3_bucket" "knowledge_base" {
   bucket = var.s3_bucket_name
 }
 
-# Upload all knowledge base files to S3.
-# The chat handler Lambda reads these directly at query time via function calling.
-resource "aws_s3_object" "kb_files" {
-  for_each = fileset("${var.knowledge_base_path}", "**/*.md")
-
-  bucket = aws_s3_bucket.knowledge_base.id
-  key    = each.value
-  source = "${var.knowledge_base_path}/${each.value}"
-  etag   = filemd5("${var.knowledge_base_path}/${each.value}")
+# Sync all knowledge base files to S3 (supports .md, .txt, .pdf, .docx).
+resource "null_resource" "sync_knowledge_base" {
+  triggers = {
+    always_run = timestamp()
+  }
+  provisioner "local-exec" {
+    command = "aws s3 sync ${var.knowledge_base_path}/ s3://${aws_s3_bucket.knowledge_base.id}/ --delete"
+  }
+  depends_on = [aws_s3_bucket.knowledge_base]
 }
 
 # ---------- IAM ----------
@@ -47,7 +47,7 @@ data "aws_ami" "amazon_linux" {
 }
 
 resource "aws_security_group" "frontend_sg" {
-  name        = "is215-frontend-sg"
+  name        = "ai-chatbot-frontend-sg"
   description = "Allow HTTP and SSH inbound"
 
   ingress {
@@ -88,7 +88,7 @@ resource "aws_instance" "frontend" {
   EOF
 
   tags = {
-    Name = "is215-frontend"
+    Name = "ai-chatbot-frontend"
   }
 }
 
@@ -107,9 +107,12 @@ resource "aws_lambda_function" "chat_handler" {
 
   environment {
     variables = {
-      S3_BUCKET_NAME  = aws_s3_bucket.knowledge_base.id
-      OPENAI_API_KEY  = var.openai_api_key
-      OPENAI_API_BASE = var.openai_api_base
+      S3_BUCKET_NAME             = aws_s3_bucket.knowledge_base.id
+      S3_RETRIEVAL_FUNCTION_NAME = aws_lambda_function.chat_handler.function_name
+      OPENAI_API_KEY             = var.openai_api_key
+      OPENAI_API_BASE            = var.openai_api_base
+      OPENAI_MODEL               = var.openai_model
+      SYSTEM_PROMPT              = var.system_prompt
     }
   }
 }
@@ -117,7 +120,7 @@ resource "aws_lambda_function" "chat_handler" {
 # ---------- API Gateway ----------
 
 resource "aws_apigatewayv2_api" "chat_api" {
-  name          = "is215-chat-api"
+  name          = "ai-chatbot-api"
   protocol_type = "HTTP"
 
   cors_configuration {

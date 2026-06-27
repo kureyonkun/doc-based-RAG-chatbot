@@ -11,6 +11,7 @@ __pycache__/
 *.pyc
 backend/lambda/package/
 backend/lambda/lambda-deploy.zip
+backend/lambda/venv/
 
 # Logs
 *.log

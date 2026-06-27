@@ -1,0 +1,18 @@
+Document type: informational
+
+Frequently Asked Questions
+
+Q: How do I use this assistant?
+A: Type your question into the chat box and press Enter or click the Send button. The assistant will search the knowledge base and reply with a relevant answer.
+
+Q: What topics can the assistant answer?
+A: The assistant can answer questions based on the documents loaded into the knowledge base. Topics depend on what documents have been uploaded by your administrator.
+
+Q: Can the assistant remember previous conversations?
+A: Within the same browser session, the assistant keeps a chat history accessible from the sidebar. History is cleared when you close the browser tab.
+
+Q: What should I do if the assistant cannot answer my question?
+A: If the assistant says it does not have information on a topic, the relevant documents may not be in the knowledge base yet. Contact your administrator to add them.
+
+Q: Is the assistant always accurate?
+A: The assistant answers based on the provided documents, but it may make mistakes. Always verify critical information with authoritative sources.

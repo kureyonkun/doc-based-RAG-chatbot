@@ -4,13 +4,13 @@ variable "aws_region" {
 }
 
 variable "s3_bucket_name" {
-  description = "S3 bucket for UPOU knowledge base"
-  default     = "is215-upou-student-support-kb"
+  description = "S3 bucket for the knowledge base"
+  default     = "ai-assistant-kb"
 }
 
 variable "lambda_function_name" {
   description = "Lambda function name"
-  default     = "is215-chat-handler"
+  default     = "ai-chat-handler"
 }
 
 variable "lambda_zip_path" {
@@ -19,8 +19,8 @@ variable "lambda_zip_path" {
 }
 
 variable "knowledge_base_path" {
-  description = "Path to knowledge base files uploaded to S3"
-  default     = "../knowledge-base/upou-ai-student-support-data"
+  description = "Local path to knowledge base files"
+  default     = "../knowledge-base"
 }
 
 variable "key_name" {
@@ -35,6 +35,16 @@ variable "openai_api_key" {
 }
 
 variable "openai_api_base" {
-  description = "OpenAI API base URL (custom UPOU proxy)"
-  default     = "https://is215-openai.upou.io/v1"
+  description = "OpenAI API base URL"
+  default     = "https://api.openai.com/v1"
+}
+
+variable "openai_model" {
+  description = "OpenAI model to use for routing and answering"
+  default     = "gpt-4o-mini"
+}
+
+variable "system_prompt" {
+  description = "System prompt for the AI assistant"
+  default     = "You are a helpful AI assistant. Answer questions using the provided context documents."
 }
